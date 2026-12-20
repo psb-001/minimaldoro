@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerabilities
+    url: https://github.com/psb-001/minimaldoro/security/policy
+    about: Privately report security vulnerabilities following our Security Policy.
+  - name: Discussions / Questions
+    url: https://github.com/psb-001/minimaldoro/discussions
+    about: Ask questions, share ideas, or discuss workflows with the Minimaldoro community.
+  - name: Website & Docs
+    url: https://psb-001.github.io/minimaldoro/
+    about: Visit the official Minimaldoro website for overview, documentation, and downloads.

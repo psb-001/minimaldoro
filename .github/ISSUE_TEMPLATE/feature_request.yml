@@ -1,0 +1,65 @@
+name: Feature Request
+description: Suggest a new capability, workflow improvement, or enhancement for Minimaldoro.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape **Minimaldoro**!
+        Please check existing issues and [Discussions](https://github.com/psb-001/minimaldoro/discussions) before opening a new feature request.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What user problem, friction, or missing workflow does this feature address?
+      placeholder: "I'm trying to ... but currently ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the behavior, UI/UX, or workflow you'd like to see. Include alternatives considered if applicable.
+      placeholder: "Describe how the feature should work..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Affected Platforms
+      description: Select the platforms where this feature would apply.
+      options:
+        - label: Windows
+          required: false
+        - label: Linux
+          required: false
+        - label: macOS
+          required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Privacy & Offline Alignment
+        Minimaldoro is strictly **local-first, 100% offline, and zero-telemetry** — it uses local SQLite storage with no accounts, tracking, cloud dependencies, or background network requests. Proposals that preserve these principles are strongly preferred.
+
+  - type: checkboxes
+    id: privacy-alignment
+    attributes:
+      label: Privacy & Offline Check
+      description: Confirm how this proposal aligns with Minimaldoro's privacy-first, offline architecture.
+      options:
+        - label: This proposal works fully offline without telemetry, accounts, or required external network services.
+          required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Optional. Add mockups, screenshots, references, or edge-case notes.
+      placeholder: "Any extra context, sketches, or screenshots..."
+    validations:
+      required: false

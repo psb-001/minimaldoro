@@ -1,0 +1,87 @@
+name: Bug Report
+description: Report a crash, visual glitch, timer bug, or unexpected behavior in Minimaldoro.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug in **Minimaldoro**!
+        Please search existing issues first to avoid duplicates, and avoid posting sensitive personal countdown titles or unredacted backup files.
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      description: Which operating system and display server are you running?
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (Wayland)
+        - Linux (X11)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Minimaldoro Version
+      description: Release tag, commit SHA, or how you installed Minimaldoro (e.g., GitHub Release, built from source).
+      placeholder: "e.g., v2.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of Minimaldoro is affected?
+      options:
+        - Main Window
+        - Desktop Widget
+        - Notifications / Reminders
+        - System Tray / Menu Bar
+        - SQLite Database / Migration
+        - Backup Import / Export
+        - Build / Packaging
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Clear, numbered steps so maintainers can reliably reproduce the issue.
+      placeholder: |
+        1. Open Minimaldoro
+        2. Create or select a countdown
+        3. Perform action ...
+        4. Observe the bug
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: Describe what you expected to happen and what actually happened instead.
+      placeholder: |
+        **Expected:**
+        ...
+
+        **Actual:**
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs-screenshots
+    attributes:
+      label: Logs, Screenshots & Additional Context
+      description: Optional. Paste relevant terminal output, panic backtraces (use fenced code blocks), or drag-and-drop screenshots/recordings here.
+      placeholder: |
+        Paste logs, backtraces, or drag-and-drop screenshots here...
+    validations:
+      required: false
