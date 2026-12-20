@@ -1,6 +1,26 @@
-node_modules/
-dist/
-release/
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+
+# Rune tooling outputs
+/dist/
+/release/
+*.bundle.json
+
+# SQLite local databases
+*.db
+*.db-wal
+*.db-shm
+
+# Environment & Logs
+.env
+.env.*
 *.log
+
+# OS & Editor files
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/

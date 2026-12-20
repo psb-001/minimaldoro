@@ -1,0 +1,10 @@
+[dev]
+bin = "minimaldoro"
+patch = ["src/ui/**/*.rs"]
+features = []
+
+[bundle]
+name = "Minimaldoro"
+identifier = "com.minimaldoro.app"
+publisher = "psb-001"
+schemes = ["minimaldoro"]
