@@ -48,7 +48,7 @@ jobs:
             archive_name: Minimaldoro-linux-x86_64.tar.gz
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Linux system and linker dependencies
         if: matrix.platform == 'linux'
