@@ -4,34 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Minimaldoro — Count down to what matters</title>
-  <meta name="description" content="Minimaldoro is a lightweight Windows desktop app for tracking life events with beautiful countdown widgets, reminders, and a system tray presence." />
+  <meta name="description" content="Minimaldoro v2.0 is a native, GPU-rendered desktop countdown app for Windows, Linux, and macOS built with Rust and Rune. Track events, pin crisp desktop widgets, and stay offline and private." />
   <meta property="og:title" content="Minimaldoro — Count down to what matters" />
-  <meta property="og:description" content="A beautiful desktop countdown for birthdays, anniversaries, deadlines, and every moment you're looking forward to." />
+  <meta property="og:description" content="A native, GPU-rendered desktop countdown timer for Windows, Linux, and macOS. Pin crisp widgets to your desktop, see live macOS menu bar countdowns, and stay 100% offline." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://psb-001.github.io/minimaldoro/" />
-  <meta property="og:image" content="https://psb-001.github.io/minimaldoro/assets/logo.ico" />
+  <meta property="og:image" content="https://psb-001.github.io/minimaldoro/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Minimaldoro — Count down to what matters" />
+  <meta name="twitter:description" content="Native Rust + Rune desktop countdown app for Windows, Linux, and macOS. Zero Electron, tiny footprint, 100% offline." />
+  <meta name="twitter:image" content="https://psb-001.github.io/minimaldoro/assets/og-image.png" />
   <meta name="theme-color" content="#fa520f" />
   <link rel="icon" href="./assets/logo.ico" type="image/x-icon" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <script data-goatcounter="https://minimaldoro.goatcounter.com/count"
-        data-goatcounter-settings='{"allow_local": true}'
-        async src="https://gc.zgo.at/count.js"></script>
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script data-goatcounter="https://minimaldoro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <style>
     :root {
       --orange: #fa520f;
-      --orange-dark: #cc3a05;
-      --orange-glow: rgba(250, 82, 15, 0.4);
+      --orange-dark: #c83705;
+      --orange-glow: rgba(250, 82, 15, 0.36);
       --yellow: #ffb83e;
       --cream: #fff8e0;
       --bg: #ffffff;
-      --bg-elevated: #f9f9f9;
-      --surface: #f4f4f4;
-      --surface-border: rgba(0, 0, 0, 0.08);
-      --text: #111111;
-      --text-secondary: #555;
-      --text-muted: #999;
+      --bg-elevated: #f9f8f5;
+      --surface: #f4f3f0;
+      --surface-border: rgba(24, 24, 27, 0.08);
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #6b6b74;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,6 +53,10 @@
 
     a { color: inherit; text-decoration: none; }
 
+    section[id] {
+      scroll-margin-top: 76px;
+    }
+
     .container {
       max-width: 1080px;
       margin: 0 auto;
@@ -61,8 +70,9 @@
       left: 0;
       right: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--surface-border);
     }
 
@@ -96,7 +106,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 26px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -111,7 +121,7 @@
       padding: 7px 14px;
       border-radius: 8px;
       background: var(--orange);
-      color: #fff;
+      color: #fff !important;
       font-weight: 600;
       transition: all 0.2s;
     }
@@ -153,12 +163,13 @@
       right: 0;
       background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--surface-border);
       padding: 16px 24px;
       z-index: 99;
     }
 
-    .mobile-nav.open { display: flex; flex-direction: column; gap: 12px; }
+    .mobile-nav.open { display: flex; flex-direction: column; gap: 4px; }
 
     .mobile-nav a {
       display: block;
@@ -179,7 +190,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 80px 24px 60px;
+      padding: 120px 24px 56px;
       text-align: center;
       overflow: hidden;
       width: 100%;
@@ -193,7 +204,7 @@
       transform: translateX(-50%);
       width: 800px;
       height: 800px;
-      background: radial-gradient(circle, rgba(250, 82, 15, 0.05) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(250, 82, 15, 0.06) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -202,24 +213,24 @@
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
-      background: rgba(250, 82, 15, 0.1);
-      border: 1px solid rgba(250, 82, 15, 0.2);
+      background: rgba(250, 82, 15, 0.09);
+      border: 1px solid rgba(250, 82, 15, 0.22);
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--orange);
-      margin-bottom: 32px;
-      letter-spacing: 0.3px;
+      color: var(--orange-dark);
+      margin-bottom: 28px;
+      letter-spacing: 0.2px;
     }
 
     .hero h1 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(48px, 8vw, 80px);
+      font-size: clamp(46px, 7.5vw, 78px);
       font-weight: 600;
       letter-spacing: -2px;
-      line-height: 1.0;
-      margin-bottom: 24px;
-      max-width: 700px;
+      line-height: 1.02;
+      margin: 0 auto 24px;
+      max-width: 720px;
     }
 
     .hero h1 .accent {
@@ -230,9 +241,9 @@
     .hero-sub {
       font-size: 17px;
       color: var(--text-secondary);
-      max-width: 480px;
-      margin: 0 auto 40px;
-      line-height: 1.6;
+      max-width: 560px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
       font-weight: 400;
     }
 
@@ -241,7 +252,7 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .btn {
@@ -259,7 +270,7 @@
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .btn svg { width: 16px; height: 16px; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--orange) 0%, #ff7b00 100%);
@@ -269,19 +280,19 @@
 
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(250, 82, 15, 0.5);
+      box-shadow: 0 8px 30px rgba(250, 82, 15, 0.45);
     }
 
     .btn-ghost {
-      background: rgba(0, 0, 0, 0.04);
+      background: rgba(24, 24, 27, 0.04);
       color: var(--text-secondary);
       border: 1px solid var(--surface-border);
     }
 
     .btn-ghost:hover {
-      background: rgba(0, 0, 0, 0.07);
+      background: rgba(24, 24, 27, 0.07);
       color: var(--text);
-      border-color: rgba(0, 0, 0, 0.15);
+      border-color: rgba(24, 24, 27, 0.16);
     }
 
     .hero-note {
@@ -289,175 +300,757 @@
       color: var(--text-muted);
     }
 
-    /* ─── Product Mockup ─── */
+    /* ─── Interactive Product Mockup ─── */
     .mockup-section {
-      padding: 40px 0 100px;
+      padding: 28px 0 96px;
       overflow: hidden;
       width: 100%;
-    }    .mockup-window {
-      max-width: min(900px, 100%);
+    }
+
+    .mockup-window {
+      max-width: min(940px, 100%);
       margin: 0 auto;
-      background: #1a1a1a;
-      border-radius: 16px;
+      background: #141418;
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      box-shadow: 0 32px 80px rgba(24, 24, 27, 0.18), 0 0 0 1px rgba(24, 24, 27, 0.08);
+      transition: background 0.25s ease;
+    }
+
+    .mockup-window[data-theme="light"] {
+      background: #edeae3;
+      box-shadow: 0 32px 80px rgba(24, 24, 27, 0.12), 0 0 0 1px rgba(24, 24, 27, 0.1);
+    }
+
+    /* Simulated macOS menu bar strip */
+    .mockup-menubar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px;
+      background: rgba(16, 16, 20, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      color: rgba(244, 244, 245, 0.72);
+      gap: 12px;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-menubar {
+      background: rgba(255, 255, 255, 0.85);
+      border-bottom-color: rgba(24, 24, 27, 0.08);
+      color: #52525b;
+    }
+
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .menubar-app-name {
+      font-weight: 700;
+      color: #f4f4f5;
+    }
+
+    .mockup-window[data-theme="light"] .menubar-app-name {
+      color: #18181b;
+    }
+
+    .menubar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menubar-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(250, 82, 15, 0.16);
+      border: 1px solid rgba(250, 82, 15, 0.32);
+      color: #ff9461;
+      font-weight: 600;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .mockup-window[data-theme="light"] .menubar-live-pill {
+      background: rgba(250, 82, 15, 0.1);
+      border-color: rgba(250, 82, 15, 0.25);
+      color: #c83705;
+    }
+
+    .menubar-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
     }
 
     .mockup-titlebar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: #1d1d23;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: wrap;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-titlebar {
+      background: #f9f8f5;
+      border-bottom-color: #e5e2dc;
+    }
+
+    .mockup-titlebar-left {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 12px 16px;
-      background: #2a2a2a;
     }
 
     .mockup-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: #555;
     }
 
-    .mockup-dot:first-child { background: #ff5f57; }
+    .mockup-dot:nth-child(1) { background: #ff5f57; }
     .mockup-dot:nth-child(2) { background: #febc2e; }
     .mockup-dot:nth-child(3) { background: #28c840; }
 
     .mockup-titlebar-text {
-      margin-left: 12px;
+      margin-left: 8px;
       font-size: 12px;
-      color: #888;
+      color: #a1a1aa;
       font-weight: 500;
     }
 
+    .mockup-window[data-theme="light"] .mockup-titlebar-text {
+      color: #52525b;
+    }
+
+    .mockup-theme-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-theme-toggle {
+      background: #eceae4;
+      border-color: #dfdcd4;
+    }
+
+    .mockup-toggle-btn {
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-toggle-btn {
+      color: #52525b;
+    }
+
+    .mockup-toggle-btn[aria-pressed="true"] {
+      background: var(--orange);
+      color: #fff;
+    }
+
     .mockup-body {
-      padding: 32px;
-      display: flex;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
       gap: 24px;
-      justify-content: center;
-      flex-wrap: wrap;
+      align-items: start;
+      background: radial-gradient(circle at 82% 24%, rgba(250, 82, 15, 0.16), transparent 46%),
+                  radial-gradient(circle at 18% 85%, rgba(59, 130, 246, 0.1), transparent 45%),
+                  #101013;
+      transition: background 0.25s ease;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-body {
+      background: radial-gradient(circle at 82% 24%, rgba(250, 82, 15, 0.13), transparent 48%),
+                  radial-gradient(circle at 18% 85%, rgba(255, 184, 62, 0.16), transparent 48%),
+                  #f6f5f2;
     }
 
     .mockup-app-card {
-      width: 320px;
-      background: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      background: #18181d;
+      border: 1px solid #2a2a34;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-app-card {
+      background: #ffffff;
+      border-color: #e5e2dc;
+      box-shadow: 0 10px 28px rgba(24, 24, 27, 0.06);
     }
 
     .mockup-app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .mockup-app-title {
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
+      color: #f4f4f5;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-app-title {
+      color: #18181b;
     }
 
     .mockup-app-badge {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--orange);
-      background: rgba(250, 82, 15, 0.1);
-      padding: 2px 8px;
+      color: #ff9461;
+      background: rgba(255, 106, 43, 0.14);
+      border: 1px solid rgba(255, 106, 43, 0.3);
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
-    .mockup-event {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f0f0;
+    .mockup-window[data-theme="light"] .mockup-app-badge {
+      color: #c83705;
+      background: rgba(250, 82, 15, 0.1);
+      border-color: rgba(250, 82, 15, 0.24);
     }
 
-    .mockup-event:last-child { border-bottom: none; }
+    .mockup-event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mockup-event {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.18s, border-color 0.18s;
+    }
+
+    .mockup-event:hover {
+      background: #212128;
+    }
+
+    .mockup-event[aria-pressed="true"] {
+      background: #212128;
+      border-color: #3a3a47;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-event:hover {
+      background: #f6f5f2;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-event[aria-pressed="true"] {
+      background: #faf9f7;
+      border-color: #d4cfc7;
+    }
 
     .mockup-event-color {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .mockup-event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       flex: 1;
+      min-width: 0;
     }
 
     .mockup-event-name {
+      display: block;
       font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
+      font-weight: 600;
+      color: #f4f4f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .mockup-event-date {
+    .mockup-window[data-theme="light"] .mockup-event-name {
+      color: #18181b;
+    }
+
+    .mockup-event-meta {
       font-size: 11px;
-      color: var(--text-muted);
+      color: #878794;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-event-meta {
+      color: #6b6b74;
+    }
+
+    .mockup-state-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    .pill-today {
+      background: rgba(255, 106, 43, 0.16);
+      color: #ff9461;
+    }
+    .mockup-window[data-theme="light"] .pill-today {
+      background: rgba(250, 82, 15, 0.11);
+      color: #c83705;
+    }
+
+    .pill-urgent {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
+    .mockup-window[data-theme="light"] .pill-urgent {
+      background: rgba(245, 158, 11, 0.12);
+      color: #b45309;
+    }
+
+    .pill-upcoming {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    .mockup-window[data-theme="light"] .pill-upcoming {
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+    }
+
+    .pill-past {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .mockup-window[data-theme="light"] .pill-past {
+      background: rgba(100, 116, 139, 0.12);
+      color: #475569;
+    }
+
+    .pill-celebrated {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .mockup-window[data-theme="light"] .pill-celebrated {
+      background: rgba(16, 185, 129, 0.11);
+      color: #047857;
     }
 
     .mockup-event-countdown {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--orange);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Swatch bar inside mockup */
+    .mockup-swatch-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #23232c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-swatch-row {
+      border-top-color: #eceae4;
+    }
+
+    .mockup-swatch-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #878794;
+    }
+
+    .mockup-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .swatch-btn:hover { transform: scale(1.15); }
+
+    .swatch-btn[aria-pressed="true"] {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px #18181d, 0 0 0 4px currentColor;
+    }
+
+    .mockup-window[data-theme="light"] .swatch-btn[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px currentColor;
+    }
+
+    /* Right column: Pinned Desktop Widget Showcase */
+    .mockup-widget-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mockup-widget-stage {
+      width: 100%;
+      min-height: 224px;
+      border-radius: 16px;
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(250, 82, 15, 0.24) 0%, rgba(124, 58, 237, 0.22) 55%, rgba(37, 99, 235, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget-stage {
+      background: linear-gradient(135deg, rgba(250, 82, 15, 0.14) 0%, rgba(255, 184, 62, 0.2) 52%, rgba(37, 99, 235, 0.13) 100%);
+      border-color: rgba(24, 24, 27, 0.08);
     }
 
     .mockup-widget {
-      width: 160px;
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px 16px;
-      text-align: center;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      width: 248px;
+      border-radius: 16px;
+      padding: 18px 18px 16px 21px;
+      text-align: left;
       position: relative;
       overflow: hidden;
+      transition: all 0.22s ease;
     }
 
-    .mockup-widget::before {
-      content: '';
+    .mockup-widget-bar {
       position: absolute;
       top: 0;
       left: 0;
-      width: 3px;
+      width: 4px;
       height: 100%;
       background: var(--orange);
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    /* Widget styles: Solid, Glass, Minimal */
+    .mockup-widget[data-style="solid"] {
+      background: #18181d;
+      border: 1px solid #2e2e38;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget[data-style="solid"] {
+      background: #ffffff;
+      border-color: #e5e2dc;
+      box-shadow: 0 16px 36px rgba(24, 24, 27, 0.12);
+    }
+
+    .mockup-widget[data-style="glass"] {
+      background: rgba(24, 24, 30, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget[data-style="glass"] {
+      background: rgba(250, 249, 246, 0.68);
+      border-color: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 16px 36px rgba(24, 24, 27, 0.1);
+    }
+
+    .mockup-widget[data-style="minimal"] {
+      background: rgba(16, 16, 20, 0.24);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      box-shadow: none;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget[data-style="minimal"] {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(24, 24, 27, 0.16);
+    }
+
+    .mockup-widget[data-style="minimal"] .mockup-widget-bar {
+      opacity: 0;
+    }
+
+    .mockup-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mockup-widget-layer-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: #a1a1aa;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget-layer-tag {
+      color: #52525b;
     }
 
     .mockup-widget-countdown {
-      font-size: 40px;
+      font-size: 42px;
       font-weight: 700;
-      color: var(--orange);
       line-height: 1;
+      letter-spacing: -1.5px;
       margin-bottom: 4px;
+      color: #ff9461;
     }
 
     .mockup-widget-label {
       font-size: 10px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: #a1a1aa;
       text-transform: uppercase;
       letter-spacing: 1px;
       margin-bottom: 12px;
     }
 
+    .mockup-window[data-theme="light"] .mockup-widget-label {
+      color: #6b6b74;
+    }
+
     .mockup-widget-title {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f4f4f5;
+      margin-bottom: 2px;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget-title {
+      color: #18181b;
     }
 
     .mockup-widget-date {
       font-size: 11px;
+      color: #a1a1aa;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-widget-date {
+      color: #52525b;
+    }
+
+    .mockup-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mockup-control-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-control-group {
+      background: #ffffff;
+      border-color: #e5e2dc;
+    }
+
+    .mockup-control-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a1a1aa;
+      padding-left: 4px;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-control-label {
+      color: #6b6b74;
+    }
+
+    .mockup-pill-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mockup-pill-btn {
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-pill-btn {
+      color: #52525b;
+    }
+
+    .mockup-pill-btn:hover {
+      color: #f4f4f5;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .mockup-window[data-theme="light"] .mockup-pill-btn:hover {
+      color: #18181b;
+      background: #f4f3f0;
+    }
+
+    .mockup-pill-btn[aria-pressed="true"] {
+      background: rgba(250, 82, 15, 0.2);
+      color: #ff9461;
+    }
+
+    .mockup-window[data-theme="light"] .mockup-pill-btn[aria-pressed="true"] {
+      background: rgba(250, 82, 15, 0.12);
+      color: #c83705;
+    }
+
+    .mockup-caption {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
       color: var(--text-muted);
+    }
+
+    /* ─── Shared Section Header ─── */
+    .section-header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1.12;
+    }
+
+    .section-sub {
+      margin: 14px auto 0;
+      max-width: 560px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ─── Features Grid ─── */
+    .features-section {
+      padding: 96px 0;
+      border-top: 1px solid var(--surface-border);
+      background: var(--bg);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(24, 24, 27, 0.05);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(250, 82, 15, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--orange);
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .feature-text {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
     }
 
     /* ─── How It Works ─── */
     .how-section {
-      padding: 100px 0;
+      padding: 96px 0;
       border-top: 1px solid var(--surface-border);
       background: var(--bg-elevated);
     }
@@ -466,12 +1059,12 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 32px;
-      margin-top: 56px;
+      margin-top: 48px;
     }
 
     .how-step {
       text-align: center;
-      padding: 32px 20px;
+      padding: 28px 18px;
     }
 
     .how-step-number {
@@ -499,36 +1092,14 @@
     .how-step-text {
       font-size: 14px;
       color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    .section-header {
-      text-align: center;
-      margin-bottom: 56px;
-    }
-
-    .section-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--orange);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(28px, 4vw, 40px);
-      font-weight: 600;
-      letter-spacing: -1px;
-      line-height: 1.1;
+      line-height: 1.65;
     }
 
     /* ─── Tech Stack ─── */
     .tech-section {
-      padding: 80px 0;
+      padding: 84px 0;
       border-top: 1px solid var(--surface-border);
-      background: var(--bg-elevated);
+      background: var(--bg);
     }
 
     .tech-badges {
@@ -536,15 +1107,15 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-top: 40px;
+      margin-top: 36px;
     }
 
     .tech-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 18px;
-      background: #fff;
+      padding: 11px 18px;
+      background: var(--bg-elevated);
       border: 1px solid var(--surface-border);
       border-radius: 10px;
       font-size: 13px;
@@ -554,36 +1125,39 @@
     }
 
     .tech-badge:hover {
-      border-color: rgba(0, 0, 0, 0.15);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      border-color: rgba(250, 82, 15, 0.35);
+      box-shadow: 0 4px 14px rgba(24, 24, 27, 0.06);
+      transform: translateY(-1px);
     }
 
     .tech-badge svg {
       width: 18px;
       height: 18px;
+      flex-shrink: 0;
     }
 
     /* ─── System Requirements ─── */
     .requirements {
-      padding: 100px 0;
+      padding: 96px 0;
       border-top: 1px solid var(--surface-border);
+      background: var(--bg-elevated);
     }
 
     .req-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
-      margin-top: 48px;
-      max-width: 700px;
+      margin-top: 44px;
+      max-width: 780px;
       margin-left: auto;
       margin-right: auto;
     }
 
     .req-card {
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--surface-border);
       border-radius: 12px;
-      padding: 24px;
+      padding: 22px 24px;
       display: flex;
       align-items: flex-start;
       gap: 14px;
@@ -593,7 +1167,7 @@
       width: 36px;
       height: 36px;
       border-radius: 8px;
-      background: rgba(250, 82, 15, 0.08);
+      background: rgba(250, 82, 15, 0.09);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -604,7 +1178,7 @@
       width: 18px;
       height: 18px;
       stroke: var(--orange);
-      stroke-width: 1.5;
+      stroke-width: 1.7;
       fill: none;
     }
 
@@ -612,24 +1186,25 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
     .req-card-text {
       font-size: 13px;
       color: var(--text-secondary);
+      line-height: 1.55;
     }
 
     /* ─── FAQ ─── */
     .faq {
-      padding: 100px 0;
+      padding: 96px 0;
       border-top: 1px solid var(--surface-border);
-      background: var(--bg-elevated);
+      background: var(--bg);
     }
 
     .faq-list {
-      max-width: 640px;
-      margin: 48px auto 0;
+      max-width: 680px;
+      margin: 44px auto 0;
     }
 
     .faq-item {
@@ -675,7 +1250,7 @@
     }
 
     .faq-item.open .faq-answer {
-      max-height: 200px;
+      max-height: 600px;
       padding-bottom: 20px;
     }
 
@@ -685,11 +1260,18 @@
       line-height: 1.65;
     }
 
+    .faq-answer a {
+      color: var(--orange-dark);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     /* ─── CTA Section ─── */
     .cta-section {
-      padding: 100px 0;
+      padding: 96px 0;
       text-align: center;
       border-top: 1px solid var(--surface-border);
+      background: var(--bg-elevated);
       position: relative;
       overflow: hidden;
       width: 100%;
@@ -703,7 +1285,7 @@
       transform: translateX(-50%);
       width: 600px;
       height: 400px;
-      background: radial-gradient(circle, rgba(250, 82, 15, 0.04) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(250, 82, 15, 0.05) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -720,7 +1302,7 @@
       color: var(--text-secondary);
       font-size: 16px;
       margin-bottom: 32px;
-      max-width: 440px;
+      max-width: 480px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -732,10 +1314,112 @@
       flex-wrap: wrap;
     }
 
+    /* ─── Privacy Policy & Terms Summary ─── */
+    .privacy-section {
+      padding: 92px 0;
+      border-top: 1px solid var(--surface-border);
+      background: var(--bg);
+    }
+
+    .privacy-updated {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .privacy-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 26px;
+    }
+
+    .privacy-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .privacy-card-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--orange-dark);
+      margin-bottom: 8px;
+    }
+
+    .privacy-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .privacy-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .privacy-card p + p {
+      margin-top: 10px;
+    }
+
+    .privacy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .privacy-list li {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .privacy-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .privacy-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .privacy-card a {
+      color: var(--orange-dark);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     /* ─── Footer ─── */
     .footer {
       padding: 48px 0;
       border-top: 1px solid var(--surface-border);
+      background: var(--bg-elevated);
     }
 
     .footer-top {
@@ -748,7 +1432,7 @@
     }
 
     .footer-brand {
-      max-width: 300px;
+      max-width: 320px;
     }
 
     .footer-brand-name {
@@ -810,6 +1494,10 @@
       color: var(--text-muted);
     }
 
+    .footer-copy a:hover {
+      color: var(--orange);
+    }
+
     .footer-copy .heart {
       color: var(--orange);
       display: inline-block;
@@ -840,18 +1528,24 @@
     }
 
     /* ─── Responsive ─── */
+    @media (max-width: 860px) {
+      .mockup-body { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (max-width: 768px) {
       .nav-links { display: none; }
       .hamburger { display: flex; }
-      .hero { padding-top: 100px; }
-      .hero::before { width: 100%; max-width: 500px; height: 400px; left: 50%; transform: translateX(-50%); }
-      .how-steps { grid-template-columns: 1fr; gap: 8px; }
+      .hero { padding-top: 104px; }
+      .hero::before { width: 100%; max-width: 500px; height: 400px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .how-steps { grid-template-columns: 1fr; gap: 12px; }
       .req-grid { grid-template-columns: 1fr; }
-      .mockup-body { flex-direction: column; align-items: center; padding: 20px 16px; }
-      .mockup-app-card { width: 100%; max-width: 320px; }
-      .mockup-widget { width: 100%; max-width: 160px; }
+      .privacy-grid { grid-template-columns: 1fr; }
+      .mockup-body { padding: 18px 14px; }
+      .menubar-left span:not(.menubar-app-name) { display: none; }
       .footer-top { flex-direction: column; }
-      .cta-section::before { width: 100%; max-width: 400px; height: 200px; left: 50%; transform: translateX(-50%); }
+      .cta-section::before { width: 100%; max-width: 400px; height: 200px; }
       .section-title { font-size: clamp(24px, 5vw, 40px); }
     }
 
@@ -859,12 +1553,10 @@
       .hero h1 { font-size: 36px; letter-spacing: -1px; }
       .hero-sub { font-size: 15px; }
       .hero::before { width: 100%; max-width: 280px; height: 280px; }
-      .mockup-app-card { width: 100%; max-width: 280px; }
-      .mockup-event-name { font-size: 12px; }
-      .mockup-event-date { font-size: 10px; }
-      .mockup-event-countdown { font-size: 11px; }
-      .mockup-widget-countdown { font-size: 32px; }
+      .mockup-widget { width: 100%; max-width: 248px; }
+      .mockup-widget-countdown { font-size: 34px; }
       .req-card { padding: 16px; }
+      .privacy-card { padding: 20px; }
       .btn { padding: 10px 18px; font-size: 13px; }
       .cta-section::before { width: 100%; max-width: 250px; height: 150px; }
     }
@@ -885,16 +1577,18 @@
         <img class="brand-mark" src="./assets/logo.ico" alt="Minimaldoro logo" width="32" height="32" />
         <span>Minimaldoro</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
         <a href="#how">How it works</a>
         <a href="#requirements">Requirements</a>
         <a href="#faq">FAQ</a>
+        <a href="#privacy">Privacy</a>
         <a href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="nav-cta" href="https://github.com/psb-001/minimaldoro/releases/download/v1.0.0/Minimaldoro.Setup.1.0.2.exe" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
-          Download v1.0.0
+        <a class="nav-cta" href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
+          Download v2.0
         </a>
       </nav>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <button class="hamburger" id="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileNav">
         <span></span>
         <span></span>
         <span></span>
@@ -902,289 +1596,424 @@
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobileNav">
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="#features">Features</a>
     <a href="#how">How it works</a>
     <a href="#requirements">Requirements</a>
     <a href="#faq">FAQ</a>
+    <a href="#privacy">Privacy</a>
     <a href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href="https://github.com/psb-001/minimaldoro/releases" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 600;">Download v1.0</a>
+    <a href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App" style="color: var(--orange); font-weight: 600;">Download v2.0</a>
   </nav>
 
-  <section class="hero">
-    <div class="container">
-      <div class="hero-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Free &amp; Open Source
-      </div>
-
-      <h1>Every day counts<br>down to <span class="accent">something</span></h1>
-
-      <p class="hero-sub">A beautiful desktop countdown for birthdays, anniversaries, deadlines, and every moment you're looking forward to. Pin widgets to your desktop and never lose track.</p>
-
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/psb-001/minimaldoro/releases/download/v1.0.0/Minimaldoro.Setup.1.0.2.exe" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download for Windows
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer" data-goatcounter-click="view-source" data-goatcounter-title="View Source Code">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          View source
-        </a>
-      </div>
-      <p class="hero-note">Free &middot; Open source &middot; MIT License</p>
-    </div>
-  </section>
-
-  <!-- Product Mockup -->
-  <section class="mockup-section">
-    <div class="container">
-      <div class="mockup-window">
-        <div class="mockup-titlebar">
-          <div class="mockup-dot"></div>
-          <div class="mockup-dot"></div>
-          <div class="mockup-dot"></div>
-          <span class="mockup-titlebar-text">Minimaldoro</span>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          v2.0 &middot; Native Rust + Rune &middot; Free &amp; Open Source
         </div>
-        <div class="mockup-body">
-          <div class="mockup-app-card">
-            <div class="mockup-app-header">
-              <span class="mockup-app-title">Events</span>
-              <span class="mockup-app-badge">3 upcoming</span>
+
+        <h1>Every day counts<br>down to <span class="accent">something</span></h1>
+
+        <p class="hero-sub">A native, GPU-rendered desktop countdown app for Windows, Linux, and macOS. Track birthdays, launches, and milestones, pin crisp desktop widgets, and stay completely offline — with zero Electron overhead.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download v2.0
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer" data-goatcounter-click="view-source" data-goatcounter-title="View Source Code">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            View source
+          </a>
+        </div>
+        <p class="hero-note">Windows 10/11 &middot; macOS 13+ &middot; Linux (X11/Wayland) &middot; MIT License &middot; 100% Offline</p>
+      </div>
+    </section>
+
+    <!-- Interactive Product Mockup -->
+    <section class="mockup-section" aria-label="Interactive Minimaldoro v2.0 preview">
+      <div class="container">
+        <div class="mockup-window" id="mockupWindow" data-theme="dark">
+          <div class="mockup-menubar" aria-label="macOS menu bar live countdown preview">
+            <div class="menubar-left">
+              <span class="menubar-app-name">Minimaldoro</span>
+              <span>Events</span>
+              <span>Widgets</span>
+              <span>Window</span>
             </div>
-            <div class="mockup-event">
-              <div class="mockup-event-color" style="background: #fa520f;"></div>
-              <div class="mockup-event-info">
-                <div class="mockup-event-name">PSB's Birthday</div>
-                <div class="mockup-event-date">Jan 1, 2027</div>
+            <div class="menubar-right">
+              <span class="menubar-live-pill" id="menubarLivePill" title="Live macOS menu bar countdown">
+                <span class="menubar-live-dot"></span>
+                <span id="menubarLiveText">Today &middot; Team Demo Day</span>
+              </span>
+              <span id="menubarClock">9:41 AM</span>
+            </div>
+          </div>
+
+          <div class="mockup-titlebar">
+            <div class="mockup-titlebar-left">
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+              <span class="mockup-titlebar-text">Minimaldoro v2.0 &mdash; Native GPU UI</span>
+            </div>
+            <div class="mockup-theme-toggle" role="group" aria-label="Preview appearance theme">
+              <button class="mockup-toggle-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+              <button class="mockup-toggle-btn" type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+            </div>
+          </div>
+
+          <div class="mockup-body">
+            <div class="mockup-app-card">
+              <div class="mockup-app-header">
+                <span class="mockup-app-title">Events</span>
+                <span class="mockup-app-badge" id="mockupSummaryBadge">5 tracked &middot; Today, Urgent &amp; Past</span>
               </div>
-              <div class="mockup-event-countdown">180d</div>
-            </div>
-            <div class="mockup-event">
-              <div class="mockup-event-color" style="background: #3b82f6;"></div>
-              <div class="mockup-event-info">
-                <div class="mockup-event-name">Project Deadline</div>
-                <div class="mockup-event-date">Jul 31, 2026</div>
+              <div class="mockup-event-list" id="mockupEventList" role="group" aria-label="Sample countdown events"></div>
+              <div class="mockup-swatch-row">
+                <span class="mockup-swatch-label">8 WCAG AA+ colors</span>
+                <div class="mockup-swatches" id="mockupSwatches" role="group" aria-label="Event color swatches"></div>
               </div>
-              <div class="mockup-event-countdown">27d</div>
             </div>
-            <div class="mockup-event">
-              <div class="mockup-event-color" style="background: #10b981;"></div>
-              <div class="mockup-event-info">
-                <div class="mockup-event-name">Vacation</div>
-                <div class="mockup-event-date">Dec 20, 2026</div>
+
+            <div class="mockup-widget-col">
+              <div class="mockup-widget-stage">
+                <div class="mockup-widget" id="mockupWidget" data-style="glass">
+                  <div class="mockup-widget-bar" id="widgetBar"></div>
+                  <div class="mockup-widget-top">
+                    <span class="mockup-state-pill pill-urgent" id="widgetStatePill">Urgent</span>
+                    <span class="mockup-widget-layer-tag" id="widgetLayerTag">Always on top</span>
+                  </div>
+                  <div class="mockup-widget-countdown" id="widgetCountdown">3</div>
+                  <div class="mockup-widget-label" id="widgetUnitLabel">days left</div>
+                  <div class="mockup-widget-title" id="widgetTitle">Product Launch</div>
+                  <div class="mockup-widget-date" id="widgetDate">Upcoming</div>
+                </div>
               </div>
-              <div class="mockup-event-countdown">169d</div>
+
+              <div class="mockup-controls">
+                <div class="mockup-control-group">
+                  <span class="mockup-control-label">Widget style</span>
+                  <div class="mockup-pill-group" role="group" aria-label="Widget visual style">
+                    <button class="mockup-pill-btn" type="button" data-widget-style="solid" aria-pressed="false">Solid</button>
+                    <button class="mockup-pill-btn" type="button" data-widget-style="glass" aria-pressed="true">Frosted Glass</button>
+                    <button class="mockup-pill-btn" type="button" data-widget-style="minimal" aria-pressed="false">Minimal</button>
+                  </div>
+                </div>
+                <div class="mockup-control-group">
+                  <span class="mockup-control-label">Layer</span>
+                  <div class="mockup-pill-group" role="group" aria-label="Widget window layer">
+                    <button class="mockup-pill-btn" type="button" data-widget-layer="Always on top" aria-pressed="true">Floating</button>
+                    <button class="mockup-pill-btn" type="button" data-widget-layer="Normal window" aria-pressed="false">Normal</button>
+                    <button class="mockup-pill-btn" type="button" data-widget-layer="Pinned to desktop (macOS)" aria-pressed="false">Desktop</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="mockup-widget">
-            <div class="mockup-widget-countdown">180</div>
-            <div class="mockup-widget-label">days left</div>
-            <div class="mockup-widget-title">PSB's Birthday</div>
-            <div class="mockup-widget-date">Jan 1, 2027</div>
-          </div>
         </div>
+        <p class="mockup-caption">Interactive preview: select an event, switch Light/Dark themes, try the 8 accessible colors, or test Solid, Frosted Glass, and Minimal widgets.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- How It Works -->
-  <section class="how-section" id="how">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-eyebrow">How it works</div>
-        <div class="section-title">Three steps to never<br>forget what matters</div>
+    <!-- Features -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">What's new in v2.0</div>
+          <div class="section-title">Rebuilt from scratch<br>as a true native app</div>
+          <p class="section-sub">Zero Electron, zero bundled browser, zero cloud accounts. Every pixel is GPU-rendered natively in Rust with Rune.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="feature-title">Native GPU Performance</div>
+            <p class="feature-text">Renders directly on Metal (macOS), DirectX 12 (Windows), and Vulkan (Linux). Instant startup and a compact ~15&ndash;25 MB binary with no Chromium overhead.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </div>
+            <div class="feature-title">Floating &amp; Desktop Widgets</div>
+            <p class="feature-text">Pin any event into a borderless, resizable widget in Solid, Frosted Glass, or Minimal styles — set to Always on top, Normal, or Pinned to desktop on macOS.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/></svg>
+            </div>
+            <div class="feature-title">macOS Menu Bar &amp; System Tray</div>
+            <p class="feature-text">Glance at your next-up milestone with a live countdown right in the macOS menu bar, plus system tray controls and badge counts across Windows, Linux, and macOS.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z"/></svg>
+            </div>
+            <div class="feature-title">8 Accessible Colors &amp; Themes</div>
+            <p class="feature-text">Warm editorial Light, Dark, and System themes paired with 8 WCAG AA+ color palettes — Amber, Tangerine, Vermilion, Coral Rose, Violet, Cobalt, Emerald, and Slate.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="feature-title">Smart States &amp; Recurrence</div>
+            <p class="feature-text">Tracks Today, Urgent, Upcoming, automatic Past count-up, and Celebrated milestones — with optional times, notes, and monthly or yearly recurrence.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div class="feature-title">Native Reminders &amp; JSON Backup</div>
+            <p class="feature-text">Schedule local OS notifications from exact event time up to 1 week ahead, and export or import portable JSON backups anytime — 100% offline.</p>
+          </div>
+        </div>
       </div>
-      <div class="how-steps">
-        <div class="how-step">
-          <div class="how-step-number">1</div>
-          <div class="how-step-title">Add your events</div>
-          <div class="how-step-text">Create countdowns for birthdays, deadlines, anniversaries — anything you want to track. Set colors and reminders.</div>
-        </div>
-        <div class="how-step">
-          <div class="how-step-number">2</div>
-          <div class="how-step-title">Pin to desktop</div>
-          <div class="how-step-text">Click the pin icon on any event to create a beautiful always-on-top widget right on your desktop.</div>
-        </div>
-        <div class="how-step">
-          <div class="how-step-number">3</div>
-          <div class="how-step-title">Never miss out</div>
-          <div class="how-step-text">Get native Windows notifications before events. Widgets persist across reboots — they're there when you need them.</div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Tech Stack -->
-  <section class="tech-section">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-eyebrow">Built with</div>
-        <div class="section-title">Modern stack,<br>lightweight footprint</div>
-      </div>
-      <div class="tech-badges">
-        <div class="tech-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#ff3e00" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
-          Svelte 5
+    <!-- How It Works -->
+    <section class="how-section" id="how">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">How it works</div>
+          <div class="section-title">Three steps to never<br>forget what matters</div>
         </div>
-        <div class="tech-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#646cff" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          Electron 33
-        </div>
-        <div class="tech-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          Vite 6
-        </div>
-        <div class="tech-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          SQLite
-        </div>
-        <div class="tech-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          MIT License
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-step-number">1</div>
+            <div class="how-step-title">Add your events</div>
+            <div class="how-step-text">Create countdowns for birthdays, deadlines, launches, or trips. Pick an accessible color, optional time, recurrence, and reminder lead time.</div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-number">2</div>
+            <div class="how-step-title">Pin to desktop</div>
+            <div class="how-step-text">Pin any event into a Solid, Frosted Glass, or Minimal widget. Resize it, choose Always on top, Normal, or Desktop layer (macOS), and positions persist across restarts.</div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-number">3</div>
+            <div class="how-step-title">Stay ahead offline</div>
+            <div class="how-step-text">Receive native OS notifications on Windows, macOS, and Linux, watch live countdowns in the macOS menu bar, and export JSON backups whenever you like.</div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- System Requirements -->
-  <section class="requirements" id="requirements">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-eyebrow">Requirements</div>
-        <div class="section-title">What you need<br>to run Minimaldoro</div>
-      </div>
-      <div class="req-grid">
-        <div class="req-card">
-          <div class="req-card-icon">
-            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <div>
-            <div class="req-card-title">Windows 10 / 11</div>
-            <div class="req-card-text">64-bit Windows 10 (build 1903+) or Windows 11</div>
-          </div>
+    <!-- Tech Stack -->
+    <section class="tech-section" id="stack">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Built with</div>
+          <div class="section-title">Native Rust &amp; GPU UI,<br>tiny footprint</div>
+          <p class="section-sub">Compiled to a single native binary per platform — rendering via Metal, DirectX 12, and Vulkan with bundled SQLite storage and zero Electron bloat.</p>
         </div>
-        <div class="req-card">
-          <div class="req-card-icon">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l3 3"/></svg>
+        <div class="tech-badges">
+          <div class="tech-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fa520f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Rust
           </div>
-          <div>
-            <div class="req-card-title">~80 MB disk space</div>
-            <div class="req-card-text">Lightweight installer, minimal storage needed</div>
+          <a class="tech-badge" href="https://github.com/anomalyco/rune" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            Rune GPU UI
+          </a>
+          <div class="tech-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Bundled SQLite
           </div>
-        </div>
-        <div class="req-card">
-          <div class="req-card-icon">
-            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </div>
-          <div>
-            <div class="req-card-title">No dependencies</div>
-            <div class="req-card-text">Just download and install — no Node.js or runtime needed</div>
-          </div>
-        </div>
-        <div class="req-card">
-          <div class="req-card-icon">
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
-          <div>
-            <div class="req-card-title">100% offline</div>
-            <div class="req-card-text">Works without internet. No account or cloud sync required</div>
-          </div>
+          <a class="tech-badge" href="https://github.com/psb-001/minimaldoro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            MIT License
+          </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FAQ -->
-  <section class="faq" id="faq">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-eyebrow">FAQ</div>
-        <div class="section-title">Questions? Answered.</div>
-      </div>
-      <div class="faq-list">
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            Is Minimaldoro free?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Yes, 100% free and open source under the MIT License. No hidden costs, no premium tier, no data selling.</p>
-          </div>
+    <!-- System Requirements -->
+    <section class="requirements" id="requirements">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Requirements</div>
+          <div class="section-title">What you need<br>to run Minimaldoro</div>
         </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            Does it work on Mac or Linux?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Currently Windows only. macOS and Linux support is on the roadmap. The tech stack (Electron + Svelte) is cross-platform, so future ports are straightforward.</p>
+        <div class="req-grid">
+          <div class="req-card">
+            <div class="req-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <div class="req-card-title">Windows 10 / 11 (x64)</div>
+              <div class="req-card-text">64-bit Windows 10 or Windows 11 with DirectX 12 GPU rendering, system tray, and native notifications.</div>
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            Is my data safe?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Absolutely. All your data is stored locally in a SQLite database on your machine. Nothing is sent to any server — no telemetry, no analytics, no cloud sync.</p>
+          <div class="req-card">
+            <div class="req-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            </div>
+            <div>
+              <div class="req-card-title">macOS 13+ (Apple Silicon &amp; Intel)</div>
+              <div class="req-card-text">macOS Ventura or later with Metal GPU rendering, live menu bar countdown, and desktop-pinned widgets.</div>
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            How do widgets work?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Click the pin icon on any event to create a desktop widget. Widgets are always-on-top, resizable, and persist across app restarts. Right-click a widget to unpin it.</p>
+          <div class="req-card">
+            <div class="req-card-icon">
+              <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <div>
+              <div class="req-card-title">Linux (x64, X11 &amp; Wayland)</div>
+              <div class="req-card-text">64-bit Linux desktop with Vulkan GPU support, native notifications, and XDG Autostart integration.</div>
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            How do I get notified before events?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>When creating or editing an event, set a reminder (2 hours, 3 hours, 6 hours, or 1 day before). Minimaldoro will send a native Windows notification at the right time.</p>
-          </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            How do I update to the latest version?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Minimaldoro checks for updates automatically on launch. When an update is available, it downloads in the background and notifies you to restart from the tray menu.</p>
-          </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" aria-expanded="false">
-            Can I contribute or report bugs?
-            <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            <p>Of course! The project is open source on GitHub. Fork it, create a feature branch, and open a Pull Request. Bug reports and feature requests are welcome via GitHub Issues.</p>
+          <div class="req-card">
+            <div class="req-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="req-card-title">~15&ndash;25 MB &middot; 100% Offline</div>
+              <div class="req-card-text">Lightweight native disk footprint with bundled SQLite, zero runtime dependencies, and zero background network access.</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA -->
-  <section class="cta-section" id="download">
-    <div class="container">
-      <h2>Start counting down</h2>
-      <p>Download Minimaldoro v1.0.0, add your first event, and pin a widget to your desktop. That's it.</p>
-      <div class="cta-actions">
-        <a class="btn btn-primary" href="https://github.com/psb-001/minimaldoro/releases/download/v1.0.0/Minimaldoro.Setup.1.0.2.exe" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download for Windows
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer" data-goatcounter-click="view-source" data-goatcounter-title="View Source Code">
-          View on GitHub
-        </a>
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">FAQ</div>
+          <div class="section-title">Questions? Answered.</div>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Is Minimaldoro free?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Yes, 100% free and open source under the MIT License. No subscriptions, no premium paywalls, no accounts, and no data collection.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Which operating systems are supported?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Minimaldoro v2.0 runs natively on Windows 10/11 (x64), macOS 13+ (Apple Silicon &amp; Intel), and Linux (x64 on X11 and Wayland). Rewritten in Rust with the Rune GPU UI engine (Metal, DirectX 12, Vulkan), it runs as a lean native binary with zero Electron or Chromium overhead.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Is my data safe and private?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Yes. All events, settings, and pinned widget positions live exclusively in a local bundled SQLite database in your operating system's user data directory. The desktop app collects zero telemetry and makes zero background network requests. Read the full <a href="#privacy">Privacy Policy</a> below.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              How do desktop widgets work?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Click the pin button on any event to open a borderless, resizable desktop widget. Switch between <strong>Solid</strong>, <strong>Frosted Glass</strong>, and <strong>Minimal</strong> styles with adjustable opacity, and choose your window layer: <strong>Always on top</strong>, <strong>Normal</strong>, or <strong>Pinned to desktop</strong> on macOS. Positions, sizes, and styles persist automatically across restarts; right-click a widget to customize or unpin it.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              What reminder options are available?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Each event supports reminders set to <strong>At time of event</strong>, <strong>15 min</strong>, <strong>1h</strong>, <strong>2h</strong>, <strong>3h</strong>, <strong>6h</strong>, <strong>1d</strong>, <strong>3d</strong>, or <strong>1w</strong> before — or <strong>None</strong>. Reminders are computed locally against your system clock and delivered via native OS notifications on Windows, macOS, and Linux.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Can I back up or transfer my events?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Yes. Minimaldoro includes built-in <strong>JSON Export and Import</strong> using your OS's native file dialog. Export a human-readable backup anytime and restore or move your countdowns across Windows, macOS, and Linux with no cloud account needed.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              How do I update to the latest version?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Because the desktop app makes zero background network requests, Minimaldoro never phones home or auto-downloads updates silently. New builds are published openly on <a href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> — download the latest release for your OS whenever you want to upgrade, and your local SQLite database stays intact.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Can I contribute or report bugs?
+              <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Of course! Minimaldoro is open source on <a href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer">GitHub</a> under the MIT License. Fork the repository to open a Pull Request, or file bug reports and feature ideas in <a href="https://github.com/psb-001/minimaldoro/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="download">
+      <div class="container">
+        <h2>Start counting down</h2>
+        <p>Download Minimaldoro v2.0 for Windows, macOS, or Linux. Add your first event and pin a widget to your desktop — in seconds.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download v2.0
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer" data-goatcounter-click="view-source" data-goatcounter-title="View Source Code">
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Policy & Terms Summary -->
+    <section class="privacy-section" id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Privacy Policy &amp; Terms</div>
+          <h2 class="section-title" id="privacy-heading">Offline by design.<br>Transparent in every detail.</h2>
+          <span class="privacy-updated">Last updated: December 2026 &middot; Matches Minimaldoro v2.0 in-app legal notice</span>
+        </div>
+
+        <div class="privacy-grid">
+          <div class="privacy-card">
+            <div class="privacy-card-kicker">Desktop Application</div>
+            <h3>Privacy Policy</h3>
+            <ul class="privacy-list">
+              <li><strong>100% Local SQLite Storage:</strong> All event titles, target dates, optional times, notes, color themes, reminder preferences, recurrence rules, settings, and pinned widget positions are stored exclusively in a local SQLite database inside your OS's standard user data directory. Minimaldoro has no cloud accounts and never syncs your data to external servers.</li>
+              <li><strong>Zero Telemetry &amp; Zero Background Network Requests:</strong> The Minimaldoro desktop app collects zero telemetry, zero usage analytics, and zero crash reports. It makes zero background network requests — including zero external web-font fetches, zero remote asset loads, and zero tracking beacons. External links open in your browser only when you explicitly click them.</li>
+              <li><strong>Native Notifications &amp; Startup:</strong> Reminders are computed locally against your system clock and delivered via your OS notification service. Optional Launch on Login uses only your current user account's native startup mechanism (Login Items on macOS, Startup Registry on Windows, or XDG Autostart on Linux) without administrator privileges.</li>
+              <li><strong>Pinned Desktop Widgets &amp; JSON Backups:</strong> Widget coordinates, sizes, window layers, and styles are saved locally in SQLite, using local display bounds only to keep widgets reachable on screen. Manual JSON Export/Import reads or writes strictly to the file path you choose via your OS file dialog.</li>
+            </ul>
+          </div>
+
+          <div class="privacy-card">
+            <div class="privacy-card-kicker">This Website &amp; Legal Terms</div>
+            <h3>Website Analytics &amp; Terms Summary</h3>
+            <ul class="privacy-list">
+              <li><strong>Cookie-Free Website Analytics:</strong> Unlike the 100% offline desktop application, this public landing page (<code>psb-001.github.io/minimaldoro</code>) uses privacy-friendly, cookie-free <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a> solely to measure aggregate page visits and Download / View Source clicks. No cookies, personal profiles, or cross-site trackers are used.</li>
+              <li><strong>Open-Source MIT License:</strong> Minimaldoro is free, open-source software licensed under the <a href="https://github.com/psb-001/minimaldoro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. By downloading or using the app, you agree to the accompanying Privacy Policy and Terms &amp; Conditions.</li>
+              <li><strong>Warranty &amp; Liability:</strong> The software is provided &ldquo;AS IS&rdquo;, without warranty of any kind, express or implied. Authors and copyright holders are not liable for any claim, damages, or other liability arising from use of the software.</li>
+              <li><strong>Data Responsibility &amp; Suitable Use:</strong> Because all data stays local on your machine, you are responsible for maintaining backups (via JSON Export or system backups). Minimaldoro is a personal countdown utility and is not intended for safety-critical, medical, or life-critical alerting.</li>
+            </ul>
+            <p style="margin-top: 14px;">Questions, policy inquiries, or privacy feedback can be filed anytime at <a href="https://github.com/psb-001/minimaldoro/issues" target="_blank" rel="noopener noreferrer">github.com/psb-001/minimaldoro/issues</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
   <footer class="footer">
@@ -1195,21 +2024,23 @@
             <img src="./assets/logo.ico" alt="Minimaldoro" width="24" height="24" />
             Minimaldoro
           </div>
-          <p class="footer-brand-text">A lightweight desktop countdown timer for Windows. Track events, pin widgets, and never miss what matters.</p>
+          <p class="footer-brand-text">A native, GPU-rendered desktop countdown timer for Windows, Linux, and macOS. Track events, pin desktop widgets, and never miss what matters.</p>
         </div>
         <div>
           <div class="footer-col-title">Product</div>
           <div class="footer-col-links">
+            <a href="#features">Features</a>
             <a href="#how">How it works</a>
             <a href="#requirements">Requirements</a>
             <a href="#faq">FAQ</a>
+            <a href="#privacy">Privacy &amp; Terms</a>
           </div>
         </div>
         <div>
           <div class="footer-col-title">Download</div>
           <div class="footer-col-links">
-            <a href="https://github.com/psb-001/minimaldoro/releases" target="_blank" rel="noopener noreferrer">Latest release</a>
-            <a href="https://github.com/psb-001/minimaldoro/releases" target="_blank" rel="noopener noreferrer">Changelog</a>
+            <a href="https://github.com/psb-001/minimaldoro/releases/latest" target="_blank" rel="noopener noreferrer" data-goatcounter-click="download" data-goatcounter-title="Download App">Latest release</a>
+            <a href="https://github.com/psb-001/minimaldoro/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
           </div>
         </div>
         <div>
@@ -1217,12 +2048,13 @@
           <div class="footer-col-links">
             <a href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="https://github.com/psb-001/minimaldoro/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
+            <a href="https://github.com/psb-001/minimaldoro/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
             <a href="https://github.com/psb-001/minimaldoro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
           </div>
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copy">&copy; 2026 Minimaldoro. Made with <span class="heart">♥</span> by <a href="https://github.com/psb-001" target="_blank" rel="noopener noreferrer">@psb-001</a></p>
+        <p class="footer-copy">&copy; 2025&ndash;2026 Minimaldoro. Made with <span class="heart" aria-label="love">♥</span> by <a href="https://github.com/psb-001" target="_blank" rel="noopener noreferrer">@psb-001</a></p>
         <div class="footer-social">
           <a href="https://github.com/psb-001/minimaldoro" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
             <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -1233,32 +2065,33 @@
   </footer>
 
   <script>
-    // Mobile hamburger
+    // Mobile hamburger menu
     const hamburger = document.getElementById('hamburger');
     const mobileNav = document.getElementById('mobileNav');
 
+    function closeMobileNav() {
+      hamburger.classList.remove('active');
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    }
+
     hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('active');
-      mobileNav.classList.toggle('open');
+      const isOpen = mobileNav.classList.toggle('open');
+      hamburger.classList.toggle('active', isOpen);
+      hamburger.setAttribute('aria-expanded', String(isOpen));
     });
 
-    // Close mobile nav on link click
     mobileNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        mobileNav.classList.remove('open');
-      });
+      link.addEventListener('click', closeMobileNav);
     });
 
-    // Close mobile nav on scroll
     window.addEventListener('scroll', () => {
       if (mobileNav.classList.contains('open')) {
-        hamburger.classList.remove('active');
-        mobileNav.classList.remove('open');
+        closeMobileNav();
       }
     });
 
-    // FAQ accordion — delegated click handler with aria-expanded
+    // FAQ accordion — single delegated click handler on native <button>
     document.querySelector('.faq-list').addEventListener('click', (e) => {
       const btn = e.target.closest('.faq-question');
       if (btn) {
@@ -1268,28 +2101,232 @@
       }
     });
 
-    // Keyboard support for FAQ
-    document.querySelectorAll('.faq-question').forEach(btn => {
-      btn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const item = btn.parentElement;
-          const isOpen = item.classList.toggle('open');
-          btn.setAttribute('aria-expanded', String(isOpen));
-        }
-      });
-    });
+    // Interactive Minimaldoro v2.0 Mockup with dynamic relative dates
+    (() => {
+      const SWATCHES = {
+        amber:     { label: 'Amber',      light: { dot: '#FFB83E', ink: '#B45309', strip: '#F59E0B' }, dark: { dot: '#FBBF24', ink: '#FCD34D', strip: '#FBBF24' } },
+        tangerine: { label: 'Tangerine',  light: { dot: '#FB923C', ink: '#C2410C', strip: '#F97316' }, dark: { dot: '#FB923C', ink: '#FDBA74', strip: '#FB923C' } },
+        vermilion: { label: 'Vermilion',  light: { dot: '#FA520F', ink: '#C83705', strip: '#FA520F' }, dark: { dot: '#FF6A2B', ink: '#FF9461', strip: '#FF6A2B' } },
+        coral:     { label: 'Coral Rose', light: { dot: '#F43F5E', ink: '#BE123C', strip: '#F43F5E' }, dark: { dot: '#FB7185', ink: '#FDA4AF', strip: '#FB7185' } },
+        violet:    { label: 'Violet',     light: { dot: '#8B5CF6', ink: '#6D28D9', strip: '#8B5CF6' }, dark: { dot: '#A78BFA', ink: '#C4B5FD', strip: '#A78BFA' } },
+        cobalt:    { label: 'Cobalt',     light: { dot: '#2563EB', ink: '#1D4ED8', strip: '#2563EB' }, dark: { dot: '#60A5FA', ink: '#93C5FD', strip: '#60A5FA' } },
+        emerald:   { label: 'Emerald',    light: { dot: '#10B981', ink: '#047857', strip: '#10B981' }, dark: { dot: '#34D399', ink: '#6EE7B7', strip: '#34D399' } },
+        slate:     { label: 'Slate',      light: { dot: '#64748B', ink: '#475569', strip: '#64748B' }, dark: { dot: '#94A3B8', ink: '#CBD5E1', strip: '#94A3B8' } }
+      };
 
-    // Debug log for GoatCounter verification
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        if (window.goatcounter && window.goatcounter.count) {
-          console.log('GoatCounter initialized successfully');
-        } else {
-          console.warn('GoatCounter script not loaded. Check adblockers or browser DoNotTrack setting.');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const dateFormatter = new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      function formatOffsetDate(offsetDays) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offsetDays);
+        return dateFormatter.format(d);
+      }
+
+      const events = [
+        { id: 'demo',   title: 'Team Demo Day',         offsetDays: 0,   color: 'vermilion', celebrated: false, note: '10:00 AM' },
+        { id: 'launch', title: 'Product Launch',        offsetDays: 3,   color: 'amber',     celebrated: false, note: 'Reminder: 1d before' },
+        { id: 'trip',   title: 'Autumn Trip to Kyoto',  offsetDays: 42,  color: 'cobalt',    celebrated: false, note: 'Yearly' },
+        { id: 'run',    title: 'Half Marathon',         offsetDays: -12, color: 'emerald',   celebrated: false, note: 'Count-up' },
+        { id: 'anniv',  title: 'Studio Anniversary',    offsetDays: -4,  color: 'violet',    celebrated: true,  note: 'Yearly' }
+      ];
+
+      let activeTheme = 'dark';
+      let selectedId = 'launch';
+      let activeWidgetStyle = 'glass';
+      let activeWidgetLayer = 'Always on top';
+
+      const mockupWindow = document.getElementById('mockupWindow');
+      const eventListEl = document.getElementById('mockupEventList');
+      const swatchesEl = document.getElementById('mockupSwatches');
+      const widgetEl = document.getElementById('mockupWidget');
+      const widgetBarEl = document.getElementById('widgetBar');
+      const widgetStatePillEl = document.getElementById('widgetStatePill');
+      const widgetLayerTagEl = document.getElementById('widgetLayerTag');
+      const widgetCountdownEl = document.getElementById('widgetCountdown');
+      const widgetUnitLabelEl = document.getElementById('widgetUnitLabel');
+      const widgetTitleEl = document.getElementById('widgetTitle');
+      const widgetDateEl = document.getElementById('widgetDate');
+      const menubarLiveTextEl = document.getElementById('menubarLiveText');
+      const menubarClockEl = document.getElementById('menubarClock');
+
+      // Show current local time in simulated macOS menu bar
+      const now = new Date();
+      menubarClockEl.textContent = now.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+
+      function describeEvent(ev) {
+        if (ev.celebrated) {
+          return {
+            stateLabel: 'Celebrated',
+            pillClass: 'pill-celebrated',
+            shortCountdown: 'Done',
+            heroValue: '✓',
+            heroUnit: 'celebrated'
+          };
         }
-      }, 1000);
-    });
+        if (ev.offsetDays === 0) {
+          return {
+            stateLabel: 'Today',
+            pillClass: 'pill-today',
+            shortCountdown: 'Today',
+            heroValue: '0',
+            heroUnit: 'happening today'
+          };
+        }
+        if (ev.offsetDays > 0 && ev.offsetDays <= 3) {
+          return {
+            stateLabel: 'Urgent',
+            pillClass: 'pill-urgent',
+            shortCountdown: ev.offsetDays + 'd',
+            heroValue: String(ev.offsetDays),
+            heroUnit: ev.offsetDays === 1 ? 'day left' : 'days left'
+          };
+        }
+        if (ev.offsetDays > 3) {
+          return {
+            stateLabel: 'Upcoming',
+            pillClass: 'pill-upcoming',
+            shortCountdown: ev.offsetDays + 'd',
+            heroValue: String(ev.offsetDays),
+            heroUnit: 'days left'
+          };
+        }
+        const elapsed = Math.abs(ev.offsetDays);
+        return {
+          stateLabel: 'Past',
+          pillClass: 'pill-past',
+          shortCountdown: '+' + elapsed + 'd',
+          heroValue: '+' + elapsed,
+          heroUnit: elapsed === 1 ? 'day ago' : 'days ago'
+        };
+      }
+
+      function renderEvents() {
+        eventListEl.innerHTML = '';
+        events.forEach(ev => {
+          const swatch = SWATCHES[ev.color][activeTheme];
+          const meta = describeEvent(ev);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mockup-event';
+          btn.setAttribute('aria-pressed', String(ev.id === selectedId));
+
+          const pillHtml = meta.pillClass
+            ? `<span class="mockup-state-pill ${meta.pillClass}">${meta.stateLabel}</span>`
+            : '';
+
+          btn.innerHTML = `
+            <span class="mockup-event-color" style="background: ${swatch.dot};"></span>
+            <span class="mockup-event-info">
+              <span class="mockup-event-name">${ev.title}</span>
+              <span class="mockup-event-meta">
+                <span>${formatOffsetDate(ev.offsetDays)}</span>
+                ${pillHtml}
+              </span>
+            </span>
+            <span class="mockup-event-countdown" style="color: ${swatch.ink};">${meta.shortCountdown}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            selectedId = ev.id;
+            renderAll();
+          });
+          eventListEl.appendChild(btn);
+        });
+      }
+
+      function renderSwatches(selectedEvent) {
+        swatchesEl.innerHTML = '';
+        Object.keys(SWATCHES).forEach(key => {
+          const def = SWATCHES[key];
+          const tokens = def[activeTheme];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.title = def.label;
+          btn.setAttribute('aria-label', def.label);
+          btn.setAttribute('aria-pressed', String(selectedEvent.color === key));
+          btn.style.background = tokens.dot;
+          btn.style.color = tokens.dot;
+          btn.addEventListener('click', () => {
+            selectedEvent.color = key;
+            renderAll();
+          });
+          swatchesEl.appendChild(btn);
+        });
+      }
+
+      function renderWidget(selectedEvent) {
+        const swatch = SWATCHES[selectedEvent.color][activeTheme];
+        const meta = describeEvent(selectedEvent);
+
+        widgetEl.dataset.style = activeWidgetStyle;
+        widgetBarEl.style.background = swatch.strip;
+        widgetStatePillEl.textContent = meta.stateLabel;
+        widgetStatePillEl.className = 'mockup-state-pill ' + meta.pillClass;
+        widgetLayerTagEl.textContent = activeWidgetLayer;
+        widgetCountdownEl.textContent = meta.heroValue;
+        widgetCountdownEl.style.color = swatch.ink;
+        widgetUnitLabelEl.textContent = meta.heroUnit;
+        widgetTitleEl.textContent = selectedEvent.title;
+        widgetDateEl.textContent = `${formatOffsetDate(selectedEvent.offsetDays)} · ${selectedEvent.note}`;
+
+        // Update simulated macOS menu bar nearest today/upcoming countdown
+        const nearest = events
+          .filter(ev => ev.offsetDays >= 0 && !ev.celebrated)
+          .sort((a, b) => a.offsetDays - b.offsetDays)[0] || selectedEvent;
+        const nextMeta = describeEvent(nearest);
+        menubarLiveTextEl.textContent = `${nextMeta.shortCountdown} · ${nearest.title}`;
+      }
+
+      function renderAll() {
+        mockupWindow.dataset.theme = activeTheme;
+        const selectedEvent = events.find(ev => ev.id === selectedId) || events[0];
+        renderEvents();
+        renderSwatches(selectedEvent);
+        renderWidget(selectedEvent);
+      }
+
+      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTheme = btn.dataset.themeChoice;
+          document.querySelectorAll('[data-theme-choice]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-widget-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeWidgetStyle = btn.dataset.widgetStyle;
+          document.querySelectorAll('[data-widget-style]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-widget-layer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeWidgetLayer = btn.dataset.widgetLayer;
+          document.querySelectorAll('[data-widget-layer]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderAll();
+        });
+      });
+
+      renderAll();
+    })();
   </script>
 </body>
 </html>
